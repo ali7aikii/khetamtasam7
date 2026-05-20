@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جزيرة الحكماء - مغامرة التسامح</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        h1 {
+            color: #00796b;
+            font-size: 2.4rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px #fff;
+            text-align: center;
+        }
+
+        .game-desc {
+            font-size: 1.1rem;
+            color: #004d40;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-panel {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 700px;
+            background: #ffffff;
+            padding: 15px 25px;
+            border-radius: 25px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .timer-container {
+            color: #e53935;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-container {
+            color: #2e7d32;
+        }
+
+        .quiz-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 35px;
+            padding: 35px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            box-sizing: border-box;
+            border: 5px solid #fff;
+            position: relative;
+        }
+
+        .scenario-text {
+            background: #f1f8e9;
+            border-right: 8px solid #7cb342;
+            padding: 22px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            color: #33691e;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-card {
+            background: #fafafa;
+            border: 3px solid #cfd8dc;
+            border-radius: 22px;
+            padding: 18px 25px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 0 #cfd8dc;
+        }
+
+        .option-card:hover {
+            background: #efebe9;
+            border-color: #b0bec5;
+            transform: translateY(-3px);
+        }
+
+        .option-card.correct {
+            background: #e8f5e9 !important;
+            border-color: #81c784 !important;
+            box-shadow: 0 5px 0 #4caf50 !important;
+            color: #2e7d32;
+        }
+
+        .option-card.wrong {
+            background: #ffebee !important;
+            border-color: #e57373 !important;
+            box-shadow: 0 5px 0 #f44336 !important;
+            color: #c62828;
+        }
+
+        .educational-feedback {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: none;
+            line-height: 1.6;
+            text-align: center;
+            animation: popUp 0.4s ease-out;
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .action-btn {
+            display: none;
+            margin: 30px auto 0 auto;
+            background: #00acc1;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #00838f;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .action-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0px 0 #00838f;
+        }
+
+        /* شاشة النهاية */
+        .overlay-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 45px;
+            border-radius: 35px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .popup-content h2 { font-size: 2.3rem; color: #00796b; margin-bottom: 15px; }
+        .popup-content p { font-size: 1.3rem; margin-bottom: 30px; color: #555; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <h1>🏝️ مسابقة جزيرة الحكماء 🏝️</h1>
+    <div class="game-desc">اقرأ الموقف بعناية خلال دقيقتين واختر القرار الذكي الذي ينشر السلام والتسامح!</div>
+
+    <div class="status-panel">
+        <div class="score-container">المستوى: <span id="progress-num">1</span> من 4</div>
+        <div class="timer-container">⏱️ مؤقت السيناريو: <span id="clock-display">02:00</span></div>
+    </div>
+
+    <div class="quiz-card">
+        <!-- نص السيناريو -->
+        <div class="scenario-text" id="scenario-content">
+            جاري تجهيز السيناريو...
+        </div>
+
+        <!-- خيارات الإجابة -->
+        <div class="options-grid" id="options-box">
+            <!-- الخيارات تظهر هنا -->
+        </div>
+
+        <!-- الأسلوب التعليمي / التغذية الراجعة -->
+        <div class="educational-feedback" id="feedback-content"></div>
+
+        <!-- زر الانتقال -->
+        <button class="action-btn" id="action-button" onclick="goToNext()">السيناريو التالي 🌟</button>
+    </div>
+
+    <!-- نافذة النتيجة الإجمالية -->
+    <div class="overlay-screen" id="end-screen">
+        <div class="popup-content">
+            <h2 id="end-title">بطل التسامح الحكيم!</h2>
+            <p id="end-text">الإحصائيات</p>
+            <button class="action-btn" style="display:inline-block;" onclick="restartAdventure()">ابدأ مغامرة جديدة 🗺️</button>
+        </div>
+    </div>
+
+    <script>
+        // 4 سيناريوهات جديدة تماماً ومتنوعة البيئات
+        const newScenarios = [
+            {
+                text: "📖 الموقف 1 (في الحي): كنت تلعب كرة القدم مع أبناء الجيران، وفجأة ركل أحد الأطفال الكرة بقوة فاصطدمت بك وآلمتك. اعتذر الطفل فوراً وقال: 'لم أكن أقصد، كانت زلة قدم'. كيف تتصرف؟",
+                options: [
+                    { text: "🤝 أقبل اعتذاره بابتسامة وأقول: 'حصل خير يا صديقي، كلنا نخطئ أثناء اللعب'، ونكمل اللعب معاً.", correct: true, feedback: "💡 أسلوب حكيم: قبول الاعتذار السريع يحمي صداقات الحي ويجعل الجميع يحبون اللعب معك لأنك غير حقود." },
+                    { text: "😡 آخذ الكرة وأرفض إعادتها لهم، وأطالب بإخراجه من اللعبة كعقاب له على قلة انتباهه.", correct: false, feedback: "❌ تفكير خاطئ: تحويل الحوادث العفوية إلى معارك يحرمك من متعة اللعب ويزرع الخصام بين الجيران." }
+                ]
+            },
+            {
+                text: "📖 الموقف 2 (في المدرسة): صممت مشروعاً علمياً جميلاً، وخلال الاستراحة قام زميلك في المقعد بانسكاب الماء عليه دون قصد مما أدى إلى تلف جزء من الألوان، فخاف الزميل واعتذر وهو نادم.",
+                options: [
+                    { text: "🔥 أذهب إلى المعلم فوراً وأطلب منه خصم درجات زميلي لأنني أريد معاقبته بالمثل.", correct: false, feedback: "❌ تفكير قاصد: العقاب والانتقام لا يعيدان الألوان، لكنهما يخسرانك زميلاً كان نادماً بحق." },
+                    { text: "🎨 أهدئ من روعه وأقول: 'لا تبكِ، يمكننا إعادة تلوين الجزء التالف معاً قبل حصة العلوم'.", correct: true, feedback: "💡 أسلوب رائع: التسامح هنا تحول إلى تعاون مثمر! هكذا يبني القادة علاقاتهم بالاحتواء والدعم." }
+                ]
+            },
+            {
+                text: "📖 الموقف 3 (في الحديقة العامة): اتفقت مع صديقك المقرب على اللقاء الساعة الرابعة عصراً، وانتظرته طويلاً ولم يحضر، واتصل بك ليلاً ليخبرك أنه نسي الموعد تماماً بسبب انشغاله بالدراسة ويعتذر بحرارة.",
+                options: [
+                    { text: "⏳ أقول له: 'الجميع ينسى أحياناً يا صديقي، يسعدني أنك اهتممت بدراستك وسنلتقي في عطلة نهاية الأسبوع'.", correct: true, feedback: "💡 التسامح العاطفي: تقدير ظروف الآخرين والتماس الأعذار لهم (مثل الانشغال بالدراسة) يحافظ على متانة الروابط الأخوية." },
+                    { text: "😒 أخبره أنني لن أثق بمواعيده بعد اليوم، وأقاطعه لعدة أيام ليعرف قيمة وقتي.", correct: false, feedback: "❌ القسوة في الأحكام: معاقبة الأصدقاء المقربين على هفوة النسيان يفسد الود ويبني جداراً من الجفاء." }
+                ]
+            },
+            {
+                text: "📖 الموقف 4 (الوسائط والألعاب الإلكترونية): أثناء اللعب الجماعي عبر الإنترنت، قام أحد أعضاء فريقك بارتكاب خطأ تسبب في خسارة الجولة، فبدأ بعض اللاعبين في توجيه كلمات قاسية له.",
+                options: [
+                    { text: "🤫 ألتزم الصمت أو أشارك الآخرين في لومه لأن الخسارة كانت بسببه فعلاً.", correct: false, feedback: "❌ السلبية: المشاركة في اللوم الإلكتروني تحبط الشخص الآخر وتزيد من بيئة الألعاب سمية وعدوانية." },
+                    { text: "🛡️ أتدخل بلطف في المحادثة وأقول: 'لا بأس، إنها مجرد لعبة ونحن نتعلم معاً، سنفوز في الجولة القادمة!'.", correct: true, feedback: "💡 روح رياضية وتسامح: بث الإيجابية والدفاع عن المخطئ عند تعرضه لضغط جماعي سلوك قيادي نبيل يهدئ النفوس." }
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+        let totalScore = 0;
+        let scenarioTime = 120; // 2 دقيقة لكل سيناريو منفصل
+        let clockInterval;
+        let isOptionSelected = false;
+
+        const scenarioContent = document.getElementById('scenario-content');
+        const optionsBox = document.getElementById('options-box');
+        const feedbackContent = document.getElementById('feedback-content');
+        const actionButton = document.getElementById('action-button');
+        const clockDisplay = document.getElementById('clock-display');
+        const progressNum = document.getElementById('progress-num');
+        const endScreen = document.getElementById('end-screen');
+
+        function startScenarioTimer() {
+            scenarioTime = 120; // إعادة تعيين الـ 2 دقيقة مع كل سؤال جديد
+            clearInterval(clockInterval);
+            
+            clockInterval = setInterval(() => {
+                if (scenarioTime <= 0) {
+                    clearInterval(clockInterval);
+                    handleTimeOut();
+                } else {
+                    scenarioTime--;
+                    let min = Math.floor(scenarioTime / 60);
+                    let sec = scenarioTime % 60;
+                    clockDisplay.innerText = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function displayScenario() {
+            isOptionSelected = false;
+            feedbackContent.style.display = 'none';
+            actionButton.style.display = 'none';
+            progressNum.innerText = currentIndex + 1;
+
+            const current = newScenarios[currentIndex];
+            scenarioContent.innerText = current.text;
+            optionsBox.innerHTML = '';
+
+            current.options.forEach((opt, i) => {
+                const card = document.createElement('button');
+                card.classList.add('option-card');
+                card.innerText = opt.text;
+                card.onclick = () => onSelect(card, opt.correct, opt.feedback);
+                optionsBox.appendChild(card);
+            });
+
+            startScenarioTimer();
+        }
+
+        function onSelect(selectedCard, isCorrect, feedbackText) {
+            if (isOptionSelected) return;
+            isOptionSelected = true;
+            clearInterval(clockInterval); // إيقاف العداد عند الإجابة
+
+            const cards = optionsBox.querySelectorAll('.option-card');
+            cards.forEach(c => c.style.cursor = 'default');
+
+            if (isCorrect) {
+                selectedCard.classList.add('correct');
+                feedbackContent.style.background = '#e8f5e9';
+                feedbackContent.style.color = '#1b5e20';
+                totalScore++;
+            } else {
+                selectedCard.classList.add('wrong');
+                feedbackContent.style.background = '#ffebee';
+                feedbackContent.style.color = '#b71c1c';
+                
+                // تظليل الإجابة الصحيحة ليتعلم الطفل منها
+                cards.forEach((c, idx) => {
+                    if (newScenarios[currentIndex].options[idx].correct) {
+                        c.classList.add('correct');
+                    }
+                });
+            }
+
+            feedbackContent.innerHTML = feedbackText;
+            feedbackContent.style.display = 'block';
+            actionButton.style.display = 'block';
+        }
+
+        function handleTimeOut() {
+            isOptionSelected = true;
+            const cards = optionsBox.querySelectorAll('.option-card');
+            cards.forEach(c => c.style.cursor = 'default');
+
+            feedbackContent.style.background = '#fff3e0';
+            feedbackContent.style.color = '#e65100';
+            feedbackContent.innerHTML = "⏳ <b>انتهى وقت التفكير (دقيقتان)!</b> التسامح يحتاج لسرعة بديهة، تم الانتقال للموقف التالي للاستفادة.";
+            feedbackContent.style.display = 'block';
+            actionButton.style.display = 'block';
+        }
+
+        function goToNext() {
+            if (currentIndex < newScenarios.length - 1) {
+                currentIndex++;
+                displayScenario();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            endScreen.style.display = 'flex';
+            const endTitle = document.getElementById('end-title');
+            const endText = document.getElementById('end-text');
+
+            if (totalScore === 4) {
+                endTitle.innerText = "👑 حكيم جزيرة التسامح العظيم! 👑";
+                endText.innerHTML = `مذهل! لقد أجبت على جميع المواقف بقلب نقي وعقل متزن.<br>النتيجة الكاملة: <b>4 من 4</b>`;
+            } else {
+                endTitle.innerText = "🌟 مستكشف التسامح الرائع! 🌟";
+                endText.innerHTML = `محاولة ممتازة! لقد اكتسبت اليوم مهارات جديدة لحل الخلافات بسلام.<br>النتيجة: <b>${totalScore} من 4</b>`;
+            }
+        }
+
+        function restartAdventure() {
+            currentIndex = 0;
+            totalScore = 0;
+            endScreen.style.display = 'none';
+            displayScenario();
+        }
+
+        // انطلاق اللعبة تلقائياً عند التحميل
+        displayScenario();
+    </script>
+</body>
+</html>
